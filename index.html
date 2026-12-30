@@ -298,17 +298,19 @@
         .controls {
             margin-top: 16px;
             display: flex;
-            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
             z-index: 10;
         }
         button {
             background: #d4af37;
             color: #141f36;
             border: none;
-            padding: 8px 16px;
+            padding: 8px 14px;
             font-family: 'Cinzel', serif;
             font-weight: bold;
-            font-size: 0.75rem;
+            font-size: 0.72rem;
             border-radius: 20px;
             cursor: pointer;
             box-shadow: 0 4px 10px rgba(0,0,0,0.4);
@@ -324,6 +326,11 @@
     </style>
 </head>
 <body>
+
+    <!-- Background Music -->
+    <audio id="bgMusic" loop>
+        <source src="music.mp3.mp3" type="audio/mpeg">
+    </audio>
 
     <div class="stage" id="cardStage">
         <!-- Cover Sleeve -->
@@ -426,13 +433,14 @@
     </div>
 
     <div class="controls">
-        <button onclick="openCard()">Open / Close Cover</button>
-        <button onclick="showCard('barat')">Barat Card</button>
-        <button onclick="showCard('mehandi')">Mehandi Card</button>
+        <button onclick="openCard()">Open / Close</button>
+        <button onclick="showCard('barat')">Barat</button>
+        <button onclick="showCard('mehandi')">Mehandi</button>
+        <button id="musicBtn" onclick="toggleMusic()">Play Music</button>
     </div>
 
     <script>
-        // Read guest name from URL (e.g., ?guest=M+Usman+Bhai+with+all+family)
+        // Read guest name from URL
         const urlParams = new URLSearchParams(window.location.search);
         const guestName = urlParams.get('guest');
 
@@ -445,9 +453,18 @@
         const sleeve = document.getElementById('sleeve');
         const baratCard = document.getElementById('baratCard');
         const mehandiCard = document.getElementById('mehandiCard');
+        const bgMusic = document.getElementById('bgMusic');
+        const musicBtn = document.getElementById('musicBtn');
+        let musicStarted = false;
 
         function openCard() {
             sleeve.classList.toggle('open');
+            if (!musicStarted) {
+                bgMusic.play().then(() => {
+                    musicBtn.textContent = "Mute Music";
+                    musicStarted = true;
+                }).catch(e => console.log("Audio play blocked:", e));
+            }
         }
 
         function showCard(type) {
@@ -458,6 +475,18 @@
             } else {
                 mehandiCard.classList.remove('hidden');
                 baratCard.classList.add('hidden');
+            }
+        }
+
+        function toggleMusic() {
+            if (bgMusic.paused) {
+                bgMusic.play().then(() => {
+                    musicBtn.textContent = "Mute Music";
+                    musicStarted = true;
+                }).catch(e => console.log("Audio error:", e));
+            } else {
+                bgMusic.pause();
+                musicBtn.textContent = "Play Music";
             }
         }
     </script>
